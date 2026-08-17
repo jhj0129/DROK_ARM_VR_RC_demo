@@ -1,0 +1,55 @@
+drok_vr_teleop:
+  ros__parameters:
+    control_rate_hz: 50.0
+
+    deadman_axis_index: 3
+    deadman_threshold: 0.7
+
+    # Freshness is measured from local receipt time, not the Unity header stamp.
+    controller_timeout_sec: 0.25
+    joint_state_timeout_sec: 0.25
+
+    # best_effort accepts both best-effort and reliable Unity publishers.
+    # Select reliable when the Unity publisher is known to offer reliable QoS.
+    controller_input_reliability: "best_effort"
+    controller_input_qos_depth: 10
+
+    # mapped_position[i] = scale[i] * sign[i] * vr_delta_position[axis[i]]
+    # The initial mapping is identity. axis must be a permutation of [0, 1, 2]
+    # and sign entries must be either -1.0 or 1.0.
+    position_scale: [1.0, 1.0, 1.0]
+    position_axis: [0, 1, 2]
+    position_sign: [1.0, 1.0, 1.0]
+
+    # Row-major coordinate-basis mapping M. Relative orientation is mapped as
+    # R_mapped = M * R_vr_delta * transpose(M). Both proper rotations and
+    # reflection-based axis mappings are supported; M must be orthonormal.
+    orientation_mapping_matrix: [
+      1.0, 0.0, 0.0,
+      0.0, 1.0, 0.0,
+      0.0, 0.0, 1.0
+    ]
+
+    # Axis-aligned TCP workspace in ARM_BASE_LINK coordinates, in metres.
+    workspace_min: [-0.9, -0.9, -0.15]
+    workspace_max: [0.9, 0.9, 1.0]
+
+    # Independent command-space clamp applied once per 50 Hz control cycle.
+    max_joint_step_rad: 0.02
+
+    # Empty selects drok_arm_kinematics/config/robot_geometry.yaml.
+    robot_model_config: ""
+
+    # These are existing drok_arm_kinematics solver options. This package adds
+    # no singularity detector, adaptive damping, J-PARSE, or direction filter.
+    ik:
+      max_iterations: 200
+      position_tolerance: 0.0001
+      orientation_tolerance: 0.001
+      damping: 0.01
+      numerical_delta: 0.000001
+      position_weight: 1.0
+      orientation_weight: 0.5
+      maximum_joint_step: 0.10
+      seed_continuity_gain: 0.0
+      seed_continuity_activation_error: 0.25
